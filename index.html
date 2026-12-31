@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Rating App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5eee6;
+            text-align: center;
+            padding: 30px;
+            color: #392719;
+        }
+
+        h1 {
+            color: #75452c;
+        }
+
+        .coffee-card {
+            background: white;
+            max-width: 400px;
+            margin: 15px auto;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #0002;
+        }
+
+        button {
+            background: #75452c;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4e2b1b;
+        }
+
+        .leader {
+            border: 3px solid #d6a52c;
+            background: #fff9e9;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>☕ Coffee Rating App</h1>
+    <p>Vote for your favourite coffee!</p>
+
+    <div id="coffee-list">
+        Loading coffees...
+    </div>
+
+    <script>
+        async function loadCoffees() {
+            const response = await fetch("/items");
+            const coffees = await response.json();
+
+            const list = document.getElementById("coffee-list");
+            list.innerHTML = "";
+
+            const highestVotes = coffees.length
+                ? coffees[0].votes
+                : 0;
+
+            coffees.forEach(coffee => {
+                const card = document.createElement("div");
+                card.className = "coffee-card";
+
+                if (coffee.votes > 0 &&
+                    coffee.votes === highestVotes) {
+                    card.classList.add("leader");
+                }
+
+                card.innerHTML = `
+                    <h2>${coffee.name}</h2>
+                    <p>Votes: ${coffee.votes}</p>
+                    <button onclick="vote(${coffee.id})">
+                        Vote ☕
+                    </button>
+                    ${coffee.votes > 0 &&
+                      coffee.votes === highestVotes
+                        ? "<p>🏆 Leader!</p>"
+                        : ""}
+                `;
+
+                list.appendChild(card);
+            });
+        }
+
+        async function vote(id) {
+            const response = await fetch(
+                `/items/${id}/vote`,
+                { method: "POST" }
+            );
+
+            if (!response.ok) {
+                alert("Voting failed!");
+                return;
+            }
+
+            const updatedCoffee = await response.json();
+
+            alert(
+                updatedCoffee.name +
+                " now has " +
+                updatedCoffee.votes +
+                " votes!"
+            );
+
+            await loadCoffees();
+        }
+
+        loadCoffees();
+    </script>
+
+</body>
+</html>
